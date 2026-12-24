@@ -16,32 +16,31 @@ def count_queens(n, forbidden):
     # odd n) and double.
     fset = {(r, c) for r, c in forbidden if 0 <= r < n and 0 <= c < n}
     symmetric = all((r, n - 1 - c) in fset for r, c in fset)
-    total = 0
     def dfs(row, cols, d1, d2):
-        nonlocal total
         if row == n:
-            total += 1
-            return
+            return 1
+        total = 0
         avail = (~(cols | d1 | d2)) & row_mask[row] & full
         while avail:
             bit = avail & -avail
             avail ^= bit
-            dfs(row + 1, cols | bit, (d1 | bit) << 1, (d2 | bit) >> 1)
+            total += dfs(row + 1, cols | bit, (d1 | bit) << 1, (d2 | bit) >> 1)
+        return total
     if symmetric:
         half = (1 << (n // 2)) - 1  # columns 0..n//2-1
+        total = 0
         avail = row_mask[0] & half
         while avail:
             bit = avail & -avail
             avail ^= bit
-            dfs(1, bit, bit << 1, bit >> 1)
+            total += dfs(1, bit, bit << 1, bit >> 1)
         total *= 2
         if n % 2:
             bit = 1 << (n // 2)
             if row_mask[0] & bit:
-                dfs(1, bit, bit << 1, bit >> 1)
+                total += dfs(1, bit, bit << 1, bit >> 1)
         return total
-    dfs(0, 0, 0, 0)
-    return total
+    return dfs(0, 0, 0, 0)
 
 def main():
     in_dir = os.environ.get('MAKEFUN_INPUT_DIR') or '/input'
