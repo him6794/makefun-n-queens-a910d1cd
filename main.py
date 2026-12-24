@@ -11,7 +11,11 @@ def count_queens(n, forbidden):
     for r, c in forbidden:
         if 0 <= r < n and 0 <= c < n:
             row_mask[r] &= ~(1 << c)
-    # If some row has no available cell, count is 0 (caught by search too).
+    # Symmetry: if the forbidden set is mirror-symmetric, count only
+    # first-row placements in the left half (and the middle column for
+    # odd n) and double.
+    fset = {(r, c) for r, c in forbidden if 0 <= r < n and 0 <= c < n}
+    symmetric = all((r, n - 1 - c) in fset for r, c in fset)
     total = 0
     def dfs(row, cols, d1, d2):
         nonlocal total
@@ -23,6 +27,19 @@ def count_queens(n, forbidden):
             bit = avail & -avail
             avail ^= bit
             dfs(row + 1, cols | bit, (d1 | bit) << 1, (d2 | bit) >> 1)
+    if symmetric:
+        half = (1 << (n // 2)) - 1  # columns 0..n//2-1
+        avail = row_mask[0] & half
+        while avail:
+            bit = avail & -avail
+            avail ^= bit
+            dfs(1, bit, bit << 1, bit >> 1)
+        total *= 2
+        if n % 2:
+            bit = 1 << (n // 2)
+            if row_mask[0] & bit:
+                dfs(1, bit, bit << 1, bit >> 1)
+        return total
     dfs(0, 0, 0, 0)
     return total
 
