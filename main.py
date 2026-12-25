@@ -20,7 +20,7 @@ def count_queens(n, forbidden):
         if row == n:
             return 1
         total = 0
-        avail = (~(cols | d1 | d2)) & row_mask[row] & full
+        avail = (~(cols | d1 | d2)) & row_mask[row]
         while avail:
             bit = avail & -avail
             avail ^= bit
