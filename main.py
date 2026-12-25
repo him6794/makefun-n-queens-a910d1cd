@@ -68,7 +68,7 @@ def count_queens(n, forbidden):
                 continue
             if not bits:
                 total += _PLAIN[n] if n <= 12 else count_fixed(fix)
-            elif bin(mask).count('1') % 2:
+            elif mask.bit_count() % 2:
                 total -= count_fixed(fix)
             else:
                 total += count_fixed(fix)
@@ -110,7 +110,7 @@ def main():
     in_dir = os.environ.get('MAKEFUN_INPUT_DIR') or '/input'
     out_dir = os.environ.get('MAKEFUN_OUTPUT_DIR') or '/output'
     name = None
-    for fn in os.listdir(in_dir):
+    for fn in sorted(os.listdir(in_dir)):
         if fn.endswith('.in'):
             name = fn
             break
