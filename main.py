@@ -7,14 +7,13 @@ def count_queens(n, forbidden):
     if n == 0:
         return 1
     full = (1 << n) - 1
+    fset = {(r, c) for r, c in forbidden if 0 <= r < n and 0 <= c < n}
     row_mask = [full] * n
-    for r, c in forbidden:
-        if 0 <= r < n and 0 <= c < n:
-            row_mask[r] &= ~(1 << c)
+    for r, c in fset:
+        row_mask[r] &= ~(1 << c)
     # Symmetry: if the forbidden set is mirror-symmetric, count only
     # first-row placements in the left half (and the middle column for
     # odd n) and double.
-    fset = {(r, c) for r, c in forbidden if 0 <= r < n and 0 <= c < n}
     symmetric = all((r, n - 1 - c) in fset for r, c in fset)
     def dfs(row, cols, d1, d2):
         if row == n:
