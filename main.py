@@ -13,6 +13,66 @@ def count_queens(n, forbidden):
     fset = {(r, c) for r, c in forbidden if 0 <= r < n and 0 <= c < n}
     if not fset and n <= 12:
         return _PLAIN[n]
+    if len(fset) <= 3:
+        # Inclusion-exclusion over forbidden cells (k<=3):
+        # answer = sum_S (-1)^|S| * (placements covering all cells of S).
+        # Fixed rows are placed first in the sub-search (diagonal occupancy
+        # as bitsets indexed by r+c and c-r+n), so a fixed deep row prunes
+        # the tree instead of being reached only at the end.
+        cells = sorted(fset)
+        def count_fixed(fix):
+            order = [r for r in range(n) if fix[r] >= 0] + [r for r in range(n) if fix[r] < 0]
+            def dfs_perm(idx, cols, d1, d2):
+                if idx == n:
+                    return 1
+                r = order[idx]
+                fc = fix[r]
+                if fc >= 0:
+                    bit = 1 << fc
+                    if bit & cols or (d1 >> (r + fc)) & 1 or (d2 >> (fc - r + n)) & 1:
+                        return 0
+                    return dfs_perm(idx + 1, cols | bit, d1 | (1 << (r + fc)), d2 | (1 << (fc - r + n)))
+                total = 0
+                avail = full & ~cols
+                while avail:
+                    bit = avail & -avail
+                    avail ^= bit
+                    c = bit.bit_length() - 1
+                    if (d1 >> (r + c)) & 1 or (d2 >> (c - r + n)) & 1:
+                        continue
+                    total += dfs_perm(idx + 1, cols | bit, d1 | (1 << (r + c)), d2 | (1 << (c - r + n)))
+                return total
+            return dfs_perm(0, 0, 0, 0)
+        total = 0
+        for mask in range(1 << len(cells)):
+            fix = [-1] * n
+            ok = True
+            bits = []
+            for i, (r, c) in enumerate(cells):
+                if mask >> i & 1:
+                    if fix[r] >= 0:
+                        ok = False
+                        break
+                    fix[r] = c
+                    bits.append((r, c))
+            if not ok:
+                continue
+            for a in range(len(bits)):
+                for b in range(a + 1, len(bits)):
+                    if bits[a][1] == bits[b][1] or abs(bits[a][0] - bits[b][0]) == abs(bits[a][1] - bits[b][1]):
+                        ok = False
+                        break
+                if not ok:
+                    break
+            if not ok:
+                continue
+            if not bits:
+                total += _PLAIN[n] if n <= 12 else count_fixed(fix)
+            elif bin(mask).count('1') % 2:
+                total -= count_fixed(fix)
+            else:
+                total += count_fixed(fix)
+        return total
     row_mask = [full] * n
     for r, c in fset:
         row_mask[r] &= ~(1 << c)
