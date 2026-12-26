@@ -22,6 +22,13 @@ def count_queens(n, forbidden):
         cells = sorted(fset)
         # Prebuilt per-row candidate tables: (col_bit, d1_bit, d2_bit).
         row_tables = [[(1 << c, 1 << (r + c), 1 << (c - r + n)) for c in range(n)] for r in range(n)]
+        # per-row (d1, d2) indexed by column bit value, for free-row iteration
+        bit_tables = []
+        for r in range(n):
+            bt = {}
+            for c in range(n):
+                bt[1 << c] = (1 << (r + c), 1 << (c - r + n))
+            bit_tables.append(bt)
         def count_fixed(fix):
             order = [r for r in range(n) if fix[r] >= 0] + [r for r in range(n) if fix[r] < 0]
             def dfs_perm(idx, cols, d1, d2):
@@ -35,8 +42,13 @@ def count_queens(n, forbidden):
                         return 0
                     return dfs_perm(idx + 1, cols | bit, d1 | d1b, d2 | d2b)
                 total = 0
-                for bit, d1b, d2b in row_tables[r]:
-                    if bit & cols or d1 & d1b or d2 & d2b:
+                avail = (~cols) & ((1 << n) - 1)
+                bt = bit_tables[r]
+                while avail:
+                    bit = avail & -avail
+                    avail ^= bit
+                    d1b, d2b = bt[bit]
+                    if d1 & d1b or d2 & d2b:
                         continue
                     total += dfs_perm(idx + 1, cols | bit, d1 | d1b, d2 | d2b)
                 return total
