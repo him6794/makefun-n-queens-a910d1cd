@@ -25,7 +25,7 @@ def count_queens(n, forbidden):
         # per-row (d1, d2) indexed by column bit value, for free-row iteration
         bit_tables = []
         for r in range(n):
-            bt = {}
+            bt = [None] * (1 << n)
             for c in range(n):
                 bt[1 << c] = (1 << (r + c), 1 << (c - r + n))
             bit_tables.append(bt)
