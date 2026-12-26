@@ -20,6 +20,8 @@ def count_queens(n, forbidden):
         # as bitsets indexed by r+c and c-r+n), so a fixed deep row prunes
         # the tree instead of being reached only at the end.
         cells = sorted(fset)
+        # Prebuilt per-row candidate tables: (col_bit, d1_bit, d2_bit).
+        row_tables = [[(1 << c, 1 << (r + c), 1 << (c - r + n)) for c in range(n)] for r in range(n)]
         def count_fixed(fix):
             order = [r for r in range(n) if fix[r] >= 0] + [r for r in range(n) if fix[r] < 0]
             def dfs_perm(idx, cols, d1, d2):
@@ -28,19 +30,15 @@ def count_queens(n, forbidden):
                 r = order[idx]
                 fc = fix[r]
                 if fc >= 0:
-                    bit = 1 << fc
-                    if bit & cols or (d1 >> (r + fc)) & 1 or (d2 >> (fc - r + n)) & 1:
+                    bit, d1b, d2b = row_tables[r][fc]
+                    if bit & cols or d1 & d1b or d2 & d2b:
                         return 0
-                    return dfs_perm(idx + 1, cols | bit, d1 | (1 << (r + fc)), d2 | (1 << (fc - r + n)))
+                    return dfs_perm(idx + 1, cols | bit, d1 | d1b, d2 | d2b)
                 total = 0
-                avail = full & ~cols
-                while avail:
-                    bit = avail & -avail
-                    avail ^= bit
-                    c = bit.bit_length() - 1
-                    if (d1 >> (r + c)) & 1 or (d2 >> (c - r + n)) & 1:
+                for bit, d1b, d2b in row_tables[r]:
+                    if bit & cols or d1 & d1b or d2 & d2b:
                         continue
-                    total += dfs_perm(idx + 1, cols | bit, d1 | (1 << (r + c)), d2 | (1 << (c - r + n)))
+                    total += dfs_perm(idx + 1, cols | bit, d1 | d1b, d2 | d2b)
                 return total
             return dfs_perm(0, 0, 0, 0)
         total = 0
