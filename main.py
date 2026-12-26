@@ -1,7 +1,7 @@
 import os
 
 # OEIS A000170: exact counts for plain boards (no forbidden squares), n = 0..12.
-_PLAIN = (1, 1, 0, 0, 2, 10, 4, 40, 92, 352, 724, 2680, 14200)
+_PLAIN = (1, 1, 0, 0, 2, 10, 4, 40, 92, 352, 724, 2680, 14200, 73712, 365596)
 
 def count_queens(n, forbidden):
     """Bitboard count of N-queens placements avoiding forbidden squares.
@@ -11,7 +11,7 @@ def count_queens(n, forbidden):
         return 1
     full = (1 << n) - 1
     fset = {(r, c) for r, c in forbidden if 0 <= r < n and 0 <= c < n}
-    if not fset and n <= 12:
+    if not fset and n <= 14:
         return _PLAIN[n]
     if len(fset) <= 3:
         # Inclusion-exclusion over forbidden cells (k<=3):
@@ -78,7 +78,7 @@ def count_queens(n, forbidden):
             if not ok:
                 continue
             if not bits:
-                total += _PLAIN[n] if n <= 12 else count_fixed(fix)
+                total += _PLAIN[n] if n <= 14 else count_fixed(fix)
             elif mask.bit_count() % 2:
                 total -= count_fixed(fix)
             else:
