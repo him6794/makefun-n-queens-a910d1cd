@@ -31,19 +31,20 @@ def count_queens(n, forbidden):
             bit_tables.append(bt)
         def count_fixed(fix):
             order = [r for r in range(n) if fix[r] >= 0] + [r for r in range(n) if fix[r] < 0]
-            def dfs_perm(idx, cols, d1, d2):
+            _full = (1 << n) - 1
+            def dfs_perm(idx, cols, d1, d2, _full=_full, _rt=row_tables, _bt=bit_tables, _ord=order, _fx=fix):
                 if idx == n:
                     return 1
-                r = order[idx]
-                fc = fix[r]
+                r = _ord[idx]
+                fc = _fx[r]
                 if fc >= 0:
-                    bit, d1b, d2b = row_tables[r][fc]
+                    bit, d1b, d2b = _rt[r][fc]
                     if bit & cols or d1 & d1b or d2 & d2b:
                         return 0
                     return dfs_perm(idx + 1, cols | bit, d1 | d1b, d2 | d2b)
                 total = 0
-                avail = (~cols) & ((1 << n) - 1)
-                bt = bit_tables[r]
+                avail = (~cols) & _full
+                bt = _bt[r]
                 while avail:
                     bit = avail & -avail
                     avail ^= bit
