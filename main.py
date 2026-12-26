@@ -78,7 +78,7 @@ def count_queens(n, forbidden):
             if not ok:
                 continue
             if not bits:
-                total += _PLAIN[n] if n <= 14 else count_fixed(fix)
+                total += _PLAIN[n] if n <= 15 else count_fixed(fix)
             elif mask.bit_count() % 2:
                 total -= count_fixed(fix)
             else:
